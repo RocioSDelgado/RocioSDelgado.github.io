@@ -1,0 +1,173 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CyberCase · Expediente Faro</title><style>*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;max-width:100%}
+button,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}
+button{border:none;transition:background .16s,transform .16s}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a{color:inherit}h1,h2,h3,p{margin:0 0 .75rem}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}
+.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.small,small{font-size:.875rem}
+label{display:block}
+textarea{resize:vertical;display:block;width:100%}
+dialog{max-width:min(94vw,630px);width:100%;padding:24px;max-height:88dvh;overflow:auto;color:inherit;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+dialog::backdrop{background:#070914cf}
+#notice:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#121621;color:white;max-width:92vw;min-width:min(280px,90vw);border:1px solid #ffffff50;padding:12px 20px;z-index:20;text-align:center;border-radius:10px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--accent:#abff79;--panel:#151e22;--line:#364449;color-scheme:dark}
+body{background:radial-gradient(ellipse at 75% 4%,#193331,transparent 58%),#0a1115;color:#edf6f1;min-height:100vh}
+header,footer,main{width:min(94%,1180px);margin:auto}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+header strong{font-size:23px;letter-spacing:-1px}
+header span,.signal,.ok{color:var(--accent)}
+.signal,footer,time{font:14px/1.5 monospace;letter-spacing:.04em}
+button{color:#d2e0e0;border:1px solid var(--line);background:#142126;border-radius:6px;padding:10px 15px;font-weight:600;font-size:14px;text-align:left}
+button:hover,.selected{border-color:var(--accent);color:var(--accent)}
+.main{background:var(--accent);color:#152116!important;border-color:transparent}
+main{padding:32px 0}footer{color:#9baeb1;padding:12px 0 30px}
+h1{font-size:clamp(29px,4vw,48px);margin-top:9px}
+.intro{min-height:65vh;display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
+.intro h1{font-size:clamp(48px,7vw,98px);letter-spacing:-.07em;line-height:.96;margin:24px 0}
+.intro p{max-width:510px;color:#c1cdcf;font-size:18px}
+.intro button{padding:14px 26px;margin-top:12px;font-size:16px}
+.scene{position:relative;overflow:hidden;border:1px solid #47716a;border-radius:10px;background:#112930}
+.scene svg{display:block;width:100%}
+.scene:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,#04232128 3px 4px);pointer-events:none}
+.scene .beam{transform-origin:292px 110px;animation:sweep 5s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-8deg);opacity:.25}to{transform:rotate(15deg);opacity:.95}}
+.progress{height:5px;background:#284147;display:flex;gap:5px;margin:14px 0 24px}
+.progress i{flex:1;background:#32444c}.progress .done{background:#a4f878}.progress .current{background:#58bfca}
+.grid{display:grid;grid-template-columns:1.04fr 1fr;gap:22px;margin-top:25px}
+.panel{padding:23px;border:1px solid var(--line);border-radius:10px;background:#121d21}
+h2{font-size:20px}p{color:#c3d1d2}
+.note{background:#091417;padding:20px;margin:16px 0;white-space:pre-line;overflow-wrap:anywhere;min-height:185px;border-left:3px solid #59c5ba}
+.note p{font:16px/1.7 monospace;margin:14px 0 0}
+.choice{display:block;width:100%;margin-top:9px;font-size:16px;font-weight:400}
+.choice.selected,.selected{background:#203528}
+.tip{color:#ffcb86}
+.log{max-width:820px;margin:20px auto}
+.log .panel{margin:12px 0}
+.log details{border-top:1px solid var(--line);padding:15px 0}
+summary{font-weight:600}
+@media(max-width:760px){.grid,.intro{grid-template-columns:1fr;gap:16px}.scene{max-width:450px;margin:auto}.panel{padding:16px}.intro h1{margin:16px 0}main{padding:22px 0}}
+</style><body>
+<header class="flex between"><strong><span>◈</span> CyberCase</strong><div class="flex"><button id="sound">Audio desactivado</button><button onclick="restart()">Reiniciar</button></div></header>
+<main id="story"></main><footer>PRISMA / Simulación educativa · Todos los mensajes y registros son ficticios.</footer>
+<div id="notice" role="status"></div><script>const el=(id       )=>document.getElementById(id)               ;
+const field=(id       )=>el(id)                    ;
+const text=(value        )=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function load   (key       ,initial  )  {
+ try{return JSON.parse(localStorage.getItem(key)??'null')??initial}catch{return initial}
+}
+function save(key       ,value        ){
+ try{localStorage.setItem(key,JSON.stringify(value))}catch{notice('No hay almacenamiento disponible. Los cambios durarán hasta recargar.')}
+}
+let timer=0;
+function notice(message       ){
+ const box=el('notice');box.textContent=message;
+ clearTimeout(timer);timer=window.setTimeout(()=>box.textContent='',4000);
+}
+function download(name       ,data       ,type='text/plain'){
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
+ link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&self!==top)parent.postMessage('back','*')
+});
+
+                                    
+                                                                                                                               
+const cases          =[
+{title:'La primera guardia',skill:'Identidad',brief:'Es tu primer día en Prisma, un estudio de formación digital. Alguien dice que necesita tu código de acceso para activar la cuenta. ¿Cómo verificas la petición?',
+files:[['Chat','Leo · Soporte','09:02   ¡Hola! Tengo abierta tu alta. Dime el código que acaba de llegarte para poder cerrar el ticket antes de las diez.'],['Agenda','Bienvenida','09:30   Presentación de equipo.\n10:00   Revisión del lanzamiento.\n11:15   Accesibilidad con Vera.'],['Manual','Alta de personal','Cada persona introduce su código en el portal de identidad. Soporte nunca solicita códigos por chat. Las altas se consultan desde el directorio interno.']],
+key:2,choices:['Enviar el código en un mensaje privado.','Contactar con soporte desde el directorio y avisar de la petición.','Pedirle a Leo una captura de su perfil para confirmar su identidad.'],correct:1,reason:'El manual identifica el canal de confianza. Una captura o el nombre visible de un chat no verifican quién está detrás.'},
+{title:'Una factura pendiente',skill:'Correo fraudulento',brief:'Una factura urgente parece venir del proveedor de audio. El mensaje pide cambiar la cuenta de pago. ¿Qué haces?',
+files:[['Correo','Factura 024 · urgente','De: Estudio Brisa <pagos@brisa-audio.example>\nResponder a: cobros@briisa-audio.example\n\nHemos cambiado de banco. Confirmad el pago hoy desde el enlace adjunto.'],['Contactos','Directorio de proveedores','Estudio Brisa · compras@brisa-audio.example\nCanal verificado: extensión 236.'],['Chat','Producción','La narración del módulo 4 está aprobada. Compras espera la factura esta semana.']],
+key:0,choices:['Responder al correo solicitando confirmación.','Aceptar el cambio porque esperábamos el cobro.','Retener el pago y verificar el cambio por el canal habitual.'],correct:2,reason:'La dirección de respuesta tiene una i adicional. La factura esperada da credibilidad al mensaje, pero el cambio de cuenta necesita verificación independiente.'},
+{title:'La llave del estudio',skill:'Credenciales',brief:'El equipo va a publicar el repositorio de una demo. Localiza la prueba de que una clave pudo quedar expuesta y decide la respuesta.',
+files:[['Notas','Presentación','Las capturas de la demo usan cuentas de prueba. No se incluyen datos de alumnos.'],['Historial','Revisión de cambios','10:14   Configuración con clave incluida en una versión compartida.\n10:18   Se borra la línea en la versión siguiente.\n10:19   La clave sigue activa.'],['Tareas','Entrega','Cambiar la portada.\nComprobar el audio.\nExportar el material.']],
+key:1,choices:['Avisar al equipo, revocar la clave y revisar el historial y los accesos.','Borrar la línea de la rama actual y seguir.','Cambiar el repositorio a privado y conservar la clave.'],correct:0,reason:'La clave ya estuvo compartida y sigue activa. Eliminar solo la última copia no invalida las anteriores.'},
+{title:'El acceso de invitado',skill:'Control de acceso',brief:'Un cliente va a revisar un solo curso. ¿Qué evidencia indica que el acceso propuesto excede su tarea?',
+files:[['Solicitud','Revisión externa','El cliente solo necesita leer el curso Faro, hasta el viernes.'],['Agenda','Reunión','Revisión del texto a las 16:00.\nAsisten dirección y equipo de guion.'],['Permisos','Resumen de invitación','Rol seleccionado: administrador.\nAlcance: todos los cursos y usuarios.\nCaducidad: ninguna.']],
+key:2,choices:['Compartir la cuenta de producción de una compañera.','Asignar lectura solo en Faro con fecha de caducidad.','Mantener el permiso y pedir que no toque los otros cursos.'],correct:1,reason:'El resumen revela privilegios innecesarios. Ajustar alcance, duración y permisos reduce las consecuencias de un error.'},
+{title:'El asistente indiscreto',skill:'Privacidad e IA',brief:'Una compañera propone resumir las incidencias con una herramienta externa. ¿Qué documento muestra el riesgo concreto?',
+files:[['Archivo','Muestra de incidencias','Campos del archivo: nombre completo, correo personal, necesidades de adaptación, comentario, ID interno.\nEstado: sin anonimizar.'],['Chat','Equipo de calidad','Necesitamos contar los fallos por navegador. El nombre del alumno no aporta nada.'],['Manual','Servicios autorizados','Solo se admiten herramientas aprobadas para la categoría de información correspondiente.']],
+key:0,choices:['Subir el archivo completo a una cuenta personal.','Usar el archivo original y pedir al asistente que no lo guarde.','Preparar datos agregados sin identificadores y usar solo un servicio autorizado.'],correct:2,reason:'El archivo contiene datos innecesarios para contar fallos. Reducir los datos antes de procesarlos evita compartir información personal sin motivo.'},
+{title:'Cinco minutos para salir',skill:'Calidad',brief:'El lanzamiento está a punto de aprobarse. ¿Dónde aparece el fallo que debe detener la entrega?',
+files:[['Chat','Dirección','El cliente espera poder revisar hoy. Si se detecta un bloqueo, avisad con el detalle.'],['Pruebas','Resultados de integración','✓ El usuario abre su informe.\n✓ El usuario actualiza su perfil.\n✕ Un usuario puede leer un informe ajeno.\nResultado esperado: acceso denegado.'],['Diseño','Últimos cambios','Nueva tipografía. Mejoras en el contraste. Ajuste de márgenes en pantallas pequeñas.']],
+key:1,choices:['Bloquear la versión, documentar el fallo y repetir la prueba tras corregirlo.','Publicar y esperar a que alguien lo notifique.','Ocultar el enlace del informe en el menú.'],correct:0,reason:'La prueba de integración muestra acceso a datos ajenos. El control debe aplicarse también en el servicio y cubrirse con una prueba de regresión.'},
+{title:'La última alerta',skill:'Respuesta a incidentes',brief:'Tras corregir el fallo llega una alerta sobre una cuenta de revisión. Identifica el indicio que justifica activar el protocolo.',
+files:[['Agenda','Cierre del día','La revisión externa terminó a las 17:00. El equipo continúa de guardia.'],['Chat','Soporte','Se ha recibido una consulta sobre una descarga que el cliente no reconoce.'],['Registro','Actividad de la cuenta','17:00   Fin del permiso de revisión.\n17:09   Sesión aún activa.\n17:14   Exportación de 640 informes.\n17:15   Alerta por volumen inusual.']],
+key:2,choices:['Borrar los registros para que no se difundan.','Escalar la alerta, preservar evidencias y coordinar la contención con el equipo autorizado.','Publicar una acusación en el chat general.'],correct:1,reason:'El volumen y el horario justifican investigar sin atribuir culpabilidad. La prioridad es contener el incidente y conservar la información necesaria para reconstruirlo.'}
+];
+                                                      
+function score(d         ,i       ){
+ return (d.file===cases[i].key?4:0)+(d.action===cases[i].correct?6:0)-(d.hint&&d.file===cases[i].key?1:0)
+}
+function total(log           ){return log.reduce((sum,d,i)=>sum+score(d,i),0)}
+function ending(log           ){
+ const n=total(log);return n>=60&&log[6]?.action===1?'Faro vuelve a emitir':n>=38?'La entrega queda en revisión':'Una segunda guardia'
+}
+
+const key='rdc.cyber.faro.1';
+                                                                
+const fresh=()      =>({log:[],mode:'cover'});
+let state=load(key,fresh()),openFile=0,picked=-1,action=-1,hint=false;
+let audio                       ,muted=true;
+function ping(freq       ){
+ if(muted||!audio)return;
+ const osc=audio.createOscillator(),gain=audio.createGain();osc.frequency.value=freq;osc.type='triangle';osc.connect(gain);gain.connect(audio.destination);
+ gain.gain.setValueAtTime(.08,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.38);osc.start();osc.stop(audio.currentTime+.4)
+}
+el('sound').onclick=()=>{audio??=new AudioContext();audio.resume();muted=!muted;el('sound').textContent=muted?'Audio desactivado':'Audio activado';ping(540)};
+function restart(){if(confirm('¿Empezar una nueva guardia y borrar la partida anterior?')){state=fresh();go('cover')}}
+function go(mode              ){
+ state.mode=mode;openFile=0;picked=action=-1;hint=false;save(key,state);draw();window.scrollTo(0,0)
+}
+const art=`<div class="scene"><svg viewBox="0 0 520 490" xmlns="http://www.w3.org/2000/svg" aria-label="Faro sobre una costa de noche" role="img">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#08161c"/><stop offset="1" stop-color="#47b1a6"/></linearGradient><linearGradient id="ray"><stop stop-color="#baff70" stop-opacity="0"/><stop offset="1" stop-color="#dfffab"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h520v330H0z"/><circle cx="363" cy="155" r="95" fill="#b9f4d0" opacity=".8"/>
+${Array.from({length:75},(_,i)=>'<circle cx="'+i*179%520+'" cy="'+i*i%211+'" r="1" fill="#d2ffe3"/>').join('')}
+<path fill="#377a7c" d="M0 270l75-32 40 14 55-32 130 66 91-50 67 19 62-30v110H0z"/>
+<path class="beam" d="M-50 12L295 104v12L-50 202Z" fill="url(#ray)"/>
+<path d="M286 124l-16 150h59l-17-150Z" fill="#142930"/><path d="M287 125l-16 148h21l4-148Z" fill="#c6efc1"/>
+<path d="M281 98l18-15 19 15v20h6v10h-50v-10h7Z" fill="#071b20"/><path fill="#dbff77" d="M285 101h27v14h-27zm12 65h6v17h-6zm0 42h6v17h-6z"/>
+<path fill="#092126" d="M520 255L383 270l-37-22-87 5-66 41-18 25-75 24h420Z"/>
+${Array.from({length:52},(_,i)=>'<path d="M'+i*157%520+' '+(347+i*71%144)+'h'+(i*3%90)+'" stroke="#66cabb" opacity=".42"/>').join('')}
+<path fill="#0b181e" d="M520 280l-80 23-22 60-65 9-71 51-65 14-30 53h333ZM0 420l53 20 57 50H0z"/>
+<text x="23" y="34" fill="#b4ffc0" font-family="monospace" font-size="15">PRISMA // CANAL 07</text></svg></div>`;
+function draw(){
+ const n=state.log.length,stage=el('story');
+ if(state.mode==='cover'){
+  stage.innerHTML=`<div class="intro"><div><div class="signal">SIMULADOR DE INVESTIGACIÓN</div><h1>Expediente<br>Faro</h1><p>Primer día de guardia en Prisma. El curso Faro está a punto de publicarse y alguien ha pedido acceso en tu nombre.</p><p>Examina las pruebas, elige el indicio decisivo y toma una decisión en cada uno de los siete incidentes.</p><button class="main" onclick="go('desk')">Iniciar guardia</button></div>${art}</div>`;return
+ }
+ if(state.mode==='end'){
+  stage.innerHTML=`<div class="log"><div class="signal">INFORME FINAL · ${total(state.log)} / 70 PUNTOS</div><h1>${ending(state.log)}</h1><p>${total(state.log)>=60&&state.log[6].action===1?'El equipo contiene la alerta y reanuda el servicio tras verificar los accesos.':total(state.log)>=38?'Prisma pospone el lanzamiento. Revisa las evidencias antes de volver a abrir el acceso.':'El equipo de apoyo toma el relevo. Lee las conclusiones y vuelve a practicar la guardia.'}</p>
+  ${state.log.map((d,i)=>`<details><summary>${cases[i].skill} · ${score(d,i)}/10</summary><p>Tu decisión: ${cases[i].choices[d.action]}</p><p>${cases[i].reason}</p></details>`).join('')}
+  <div class="flex"><button class="main" onclick="report()">Descargar informe</button><button onclick="restart()">Nueva partida</button></div></div>`;return
+ }
+ const i=state.mode==='feedback'?n-1:n,c=cases[i];
+ const header=`<div class="flex between signal"><span>GUARDIA ${i+1} / 7 · ${c.skill.toUpperCase()}</span><span>${total(state.log)} / 70 PTS</span></div><div class="progress">${cases.map((_,j)=>'<i class="'+(j<n?'done':j===i?'current':'')+'"></i>').join('')}</div>`;
+ if(state.mode==='feedback'){
+  const d=state.log[i];
+  stage.innerHTML=header+`<div class="log"><h1>${d.action===c.correct?'Decisión acertada':'Revisa tu decisión'}</h1><div class="panel"><div class="signal">${score(d,i)} / 10 PUNTOS</div><h2>${c.title}</h2><p>Indicio elegido: ${c.files[d.file][1]}. ${d.file===c.key?'Correcto.':'La prueba clave era «'+c.files[c.key][1]+'».'}</p><p>Acción recomendada: ${c.choices[c.correct]}</p><p>${c.reason}</p></div><button class="main" onclick="go('${n===7?'end':'desk'}')">${n===7?'Ver desenlace':'Siguiente incidente'}</button></div>`;return
+ }
+ const [type,title,content]=c.files[openFile];
+ stage.innerHTML=header+`<h1>${c.title}</h1><p>${c.brief}</p><div class="grid"><section class="panel"><h2>1. Investiga el escritorio</h2><div class="flex">${c.files.map(([label],j)=>`<button class="${j===openFile?'selected':''}" onclick="openFile=${j};draw();ping(340)">${label}</button>`).join('')}</div>
+ <div class="note"><b>${title}</b><p>${content}</p></div>
+ <div class="flex"><button onclick="picked=openFile;draw();ping(580)">Marcar como prueba</button><button onclick="hint=true;draw()">Pista (−1)</button></div>
+ <p class="small">${picked<0?'Aún no has marcado ninguna prueba.':'Prueba marcada: '+c.files[picked][1]}</p>${hint?'<span class="tip">Revisa la pestaña '+c.files[c.key][0]+'.</span>':''}</section>
+ <section class="panel"><h2>2. Decide cómo actuar</h2>${c.choices.map((option,j)=>`<button class="choice ${j===action?'selected':''}" aria-pressed="${action===j}" onclick="action=${j};draw()">${option}</button>`).join('')}<p class="small">Hasta 4 puntos por la prueba y 6 por la decisión.</p><button class="main" onclick="commit()" ${picked<0||action<0?'disabled':''}>Confirmar decisión</button></section></div>`
+}
+function commit(){
+ if(state.mode!=='desk'||picked<0||action<0)return;
+ ping(action===cases[state.log.length].correct?680:155);state.log.push({file:picked,action,hint});go('feedback')
+}
+function report(){download('Expediente-Faro.txt',[ending(state.log),total(state.log)+' / 70',...state.log.map((d,i)=>[cases[i].title,score(d,i)+'/10',cases[i].choices[d.action],cases[i].reason].join('\n'))].join('\n\n'))}
+draw()
+</script></body></html>

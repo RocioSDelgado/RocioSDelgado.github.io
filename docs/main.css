@@ -136,3 +136,8 @@ dialog{width:100vw;height:100dvh;border:none;border-radius:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(min-width:441px) and (max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}.art{width:min(100%,500px)}}
 @media(max-width:365px){.primary,.secondary{padding:10px 12px;font-size:.875rem}.brand{font-size:.94rem}.role{letter-spacing:.02em}.facts{font-size:.8rem}#tabs button{font-size:.85rem}nav{gap:8px}.contact{padding:6px 9px}}
+
+#tabs{flex-wrap:wrap;column-gap:clamp(16px,2.1vw,36px);row-gap:0}
+#tabs button{font-size:.95rem}
+@media(min-width:801px) and (max-width:1180px){#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#tabs button{text-align:left}}
+@media(max-width:480px){#tabs button{font-size:.85rem}}

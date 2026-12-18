@@ -1,0 +1,248 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FrameFlow · Estudio de subtítulos</title><style>*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;max-width:100%}
+button,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}
+button{border:none;transition:background .16s,transform .16s}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a{color:inherit}h1,h2,h3,p{margin:0 0 .75rem}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}
+.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.small,small{font-size:.875rem}
+label{display:block}
+textarea{resize:vertical;display:block;width:100%}
+dialog{max-width:min(94vw,630px);width:100%;padding:24px;max-height:88dvh;overflow:auto;color:inherit;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+dialog::backdrop{background:#070914cf}
+#notice:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#121621;color:white;max-width:92vw;min-width:min(280px,90vw);border:1px solid #ffffff50;padding:12px 20px;z-index:20;text-align:center;border-radius:10px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--accent:#beafff;--line:#343745;--panel:#1b1d28;color-scheme:dark}
+body{background:#101119;color:#f6f5ff}
+header{padding:16px 4%;background:#161822;border-bottom:1px solid var(--line)}
+header strong{font-size:23px;letter-spacing:-1px}i{font-style:normal;color:var(--accent);font-size:26px}
+main{width:min(94%,1380px);margin:auto}.head{margin:22px 0}
+h1,h2{font-size:19px;margin:0;overflow-wrap:anywhere}
+button,select,input,textarea{border-radius:7px;border:1px solid var(--line);padding:8px 11px;background:#282b38;font-size:14px}
+button{font-weight:600}.main{background:var(--accent);color:#161328}
+.studio{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+section{min-width:0}
+#monitor,#scene,video{aspect-ratio:16/9;width:100%;overflow:hidden}
+#monitor{position:relative;background:black;border-radius:13px 13px 0 0}
+#scene{background:linear-gradient(#2c306c,#de8191 52%,#ffc677);display:grid;place-items:center}
+.sun{position:absolute;background:#fff0bd;box-shadow:0 0 80px #ffae5e;width:19%;aspect-ratio:1;border-radius:50%;top:23%;left:58%}
+.ridge{position:absolute;inset:30% -15% 0;background:#663e66;clip-path:polygon(0 60%,15% 28%,20% 39%,32% 7%,59% 55%,71% 28%,85% 43%,100% 10%,100% 100%,0 100%)}
+.front{background:linear-gradient(#3f2952,#151a38);transform:scaleX(-1) translateY(28%)}
+#scene b{font-size:clamp(22px,4vw,70px);letter-spacing:.35em;z-index:1;text-shadow:0 2px 20px #0007}
+#caption{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);background:#000c;color:white;white-space:pre-line;width:max-content;max-width:94%;text-align:center;overflow-wrap:anywhere;z-index:2;padding:2px 7px;font-size:clamp(14px,1.45vw,22px)}
+#caption:empty{display:none}
+.controls,.info,.editor{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}
+.controls{border-radius:0 0 12px 12px}
+#marks{position:relative;height:31px;margin-top:18px;overflow:hidden;background:repeating-linear-gradient(90deg,#303243 0 1px,transparent 1px 5%)}
+#marks span{position:absolute;background:#7664c8;inset-block:4px;border-radius:3px;border-right:2px solid #171824}
+#marks .warn{background:#ecaa67}
+output,.time{font:14px monospace;color:#d6ceff}
+input,textarea{background:#11131c;accent-color:var(--accent)}
+input[type=range],input[type=search]{width:100%;padding:0}input[type=search]{padding:10px;margin:14px 0 6px}
+.info{margin-top:16px;font-size:14px}.info p{margin:8px 0;color:#ffca89}
+small,.foot{display:block;font-size:14px;color:#b1b5ca;margin:12px 0}
+#rows{max-height:68vh;overflow:auto;margin-top:12px}
+.cue{padding:13px 10px;border-top:1px solid var(--line);border-left:3px solid transparent}
+.cue.on{background:#26273c;border-left-color:#ac96ff}
+.cue .flex{gap:6px}.cue button{padding:6px 9px}.cue .time{width:125px;padding:6px}
+.cue textarea{margin-top:8px;font-size:16px;min-height:60px}
+.cue small{color:#ffca89;margin:5px 0 0}
+dialog p,dialog label{margin:14px 0}
+@media(max-width:850px){.studio{grid-template-columns:minmax(0,1fr)}.flex{gap:6px}.editor,.controls{padding:12px}.cue{padding:10px 3px}.cue .time{width:111px;font-size:13px}}
+</style>
+<body><header class="flex between"><strong><i>▥</i> FrameFlow</strong><div class="flex"><input type="file" id="video" accept="video/*" hidden><button onclick="field('video').click()">Abrir vídeo</button><input id="subs" type="file" accept=".vtt,.srt" hidden><button onclick="field('subs').click()">Importar SRT / VTT</button><button class="main" onclick="exportMenu()">Exportar</button></div></header>
+<main><div class="flex between head"><h1 id="filename">Primer montaje · Ejemplo</h1><div class="flex"><button id="undo" onclick="undo()">Deshacer</button><button onclick="tools()">Guion y locución</button><button onclick="reset()">Ejemplo</button></div></div>
+<div class="studio"><section><div id="monitor"><div id="scene"><div class="sun"></div><div class="ridge"></div><div class="ridge front"></div><b>SIERRA</b></div><video id="film" playsinline hidden></video><span id="caption"></span></div>
+<div class="controls"><div class="flex between"><button id="play" class="main" onclick="play()">▶ Reproducir</button><output id="clock"></output><button onclick="sync()">Sincronizar</button></div>
+<div id="marks"></div><input aria-label="Posición de reproducción" id="seek" type="range" min="0" step="10" value="0"></div>
+<div class="info"><div class="flex between"><b>Control de calidad</b><button onclick="checklist()">Revisión final</button><button onclick="report()">Informe TXT</button></div><p id="audit"></p><label>Umbral de lectura <select id="limit"><option>14</option><option selected>17</option><option>20</option><option>25</option></select> caracteres/s</label>
+<small>Reglas orientativas de edición. Revisa también pausas, sonidos y cambios de hablante.</small></div></section>
+<section class="editor"><div class="flex between"><h2>Subtítulos</h2><button class="main" onclick="add()">+ Añadir</button></div><input id="filter" type="search" placeholder="Buscar en la transcripción" aria-label="Buscar en la transcripción"><label class="small"><input id="only" type="checkbox"> Solo incidencias</label><div id="rows"></div></section></div>
+<p class="foot">Procesamiento local · Descarga tu trabajo antes de cerrar. Los vídeos no se suben a ningún servidor.</p></main>
+<dialog id="modal"></dialog><div id="notice" role="status"></div><script>const el=(id       )=>document.getElementById(id)               ;
+const field=(id       )=>el(id)                    ;
+const text=(value        )=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function load   (key       ,initial  )  {
+ try{return JSON.parse(localStorage.getItem(key)??'null')??initial}catch{return initial}
+}
+function save(key       ,value        ){
+ try{localStorage.setItem(key,JSON.stringify(value))}catch{notice('No hay almacenamiento disponible. Los cambios durarán hasta recargar.')}
+}
+let timer=0;
+function notice(message       ){
+ const box=el('notice');box.textContent=message;
+ clearTimeout(timer);timer=window.setTimeout(()=>box.textContent='',4000);
+}
+function download(name       ,data       ,type='text/plain'){
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
+ link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&self!==top)parent.postMessage('back','*')
+});
+
+                                        
+function time(ms       ,srt=false){
+ const n=Math.round(ms);
+ return [Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')+(srt?',':'.')+String(n%1000).padStart(3,'0')
+}
+function stamp(s       ){
+ const m=s.trim().match(/^(?:(\d{2,}):)?([0-5]\d):([0-5]\d)[.,](\d{3})$/);
+ if(!m)throw Error('Usa el formato 00:00:02.500');
+ return ((+(m[1]||0)*60+ +m[2])*60+ +m[3])*1000+ +m[4]
+}
+function parse(raw       )      {
+ const result      =[];
+ for(const part of raw.replace(/^\uFEFF/,'').replace(/\r/g,'').trim().split(/\n[ \t]*\n+/)){
+  const lines=part.split('\n');
+  if(/^(WEBVTT|NOTE|STYLE|REGION)(\s|$)/.test(lines[0]))continue;
+  if(!lines[0].includes('-->'))lines.shift();
+  const range=lines.shift()?.split('-->');
+  if(range?.length!==2||!lines.length)throw Error('Revisa el bloque '+(result.length+1)+'. No se ha modificado la sesión.');
+  result.push({a:stamp(range[0]),b:stamp(range[1].trim().split(/\s/)[0]),line:lines.join('\n')})
+ }
+ if(!result.length)throw Error('No se han encontrado subtítulos.');
+ return result
+}
+function encode(cues      ,srt        ){
+ return (srt?'':'WEBVTT\n\n')+cues.map((c,i)=>(srt?(i+1)+'\n':'')+time(c.a,srt)+' --> '+time(c.b,srt)+'\n'+c.line).join('\n\n')+'\n'
+}
+function review(cues      ,duration=Infinity,limit=17){
+ let end=0;
+ return cues.map((c,i)=>{
+  const errors         =[],seconds=(c.b-c.a)/1000;
+  if(!c.line.trim())errors.push('Texto vacío');
+  if(seconds<=0)errors.push('Duración no válida');
+  if(i&&c.a<end)errors.push('Solapamiento o desorden');
+  if(c.b>duration+1)errors.push('Fuera del vídeo');
+  if(c.line.split('\n').length>2)errors.push('Más de dos líneas');
+  if(c.line.split('\n').some(l=>l.length>42))errors.push('Línea de más de 42 caracteres');
+  if(seconds>0&&c.line.replace(/\n/g,'').length/seconds>limit)errors.push('Lectura rápida');
+  end=Math.max(end,c.b);
+  return errors
+ })
+}
+function shift(cues      ,delta       ){
+ if(!Number.isFinite(delta)||cues.some(c=>c.a+delta<0||c.b+delta<0))throw Error('El ajuste dejaría tiempos negativos.');
+ return cues.map(c=>({...c,a:c.a+delta,b:c.b+delta}))
+}
+
+const example=()=>parse('1\n00:00:00,000 --> 00:00:03,000\nLa luz cambia antes de llegar al valle.\n\n2\n00:00:02,800 --> 00:00:06,000\nEn la ladera aparece un sendero.\n\n3\n00:00:06,200 --> 00:00:07,500\nSubimos hasta el último mirador.\n\n4\n00:00:09,000 --> 00:00:13,000\n[Se oye el viento entre los pinos]');
+const film=el('film')                    ,dialog=el('modal')                     ;
+let cues=example(),past        =[],position=0,playing=false,previous=0,media='',filename='Sierra',draft='';
+const duration=()=>media&&Number.isFinite(film.duration)?Math.round(film.duration*1000):Math.max(15000,...cues.map(c=>c.b));
+const check=()=>review(cues,media?duration():Infinity,+field('limit').value);
+function remember(){
+ verified=[];
+ past.push(structuredClone(cues));if(past.length>40)past.shift()
+}
+function undo(){if(past.length){verified=[];cues=past.pop() ;render()}}
+function reset(){
+ if(!confirm('¿Sustituir el montaje actual por el ejemplo?'))return;
+ stopPlayer();film.removeAttribute('src');film.load();if(media)URL.revokeObjectURL(media);media='';
+ film.hidden=true;el('scene').hidden=false;cues=example();verified=[];past=[];filename='Sierra';el('filename').textContent='Primer montaje · Ejemplo';clearFilters();render();seek(0)
+}
+function clearFilters(){field('filter').value='';field('only').checked=false}
+function render(keepRows=false){
+ field('undo').disabled=!past.length;
+ const errors=check(),endTime=duration(),n=errors.filter(e=>e.length).length,query=field('filter').value.toLowerCase();
+ el('audit').textContent=n+' de '+cues.length+' subtítulos con avisos';
+ el('marks').innerHTML=cues.map((c,i)=>'<span class="'+(errors[i].length?'warn':'')+'" style="left:'+100*c.a/endTime+'%;width:'+Math.max(0,100*(c.b-c.a)/endTime)+'%"></span>').join('');
+ if(keepRows){
+  document.querySelectorAll             ('.cue').forEach(row=>{
+   const i=Number(row.dataset.id);
+   row.querySelector('small') .textContent=errors[i].join(' · ');
+   row.querySelectorAll                  ('.time').forEach(input=>input.value=time(input.dataset.k==='a'?cues[i].a:cues[i].b))
+  })
+ }else el('rows').innerHTML=cues.map((c,i)=>{
+  if((field('only').checked&&!errors[i].length)||!c.line.toLowerCase().includes(query))return '';
+  return `<div class="cue" data-id="${i}"><div class="flex"><button aria-label="Ir al subtítulo ${i+1}" onclick="seek(${c.a})">▶ ${i+1}</button><input class="time" aria-label="Inicio ${i+1}" data-k="a" value="${time(c.a)}"><input class="time" aria-label="Fin ${i+1}" data-k="b" value="${time(c.b)}"><button aria-label="Borrar subtítulo ${i+1}" onclick="removeCue(${i})">×</button></div><textarea data-k="line" aria-label="Texto ${i+1}">${text(c.line)}</textarea><small>${errors[i].join(' · ')}</small></div>`
+ }).join('')||'<p>Sin resultados en esta vista.</p>';
+ position=Math.min(position,duration());paint()
+}
+function removeCue(i       ){remember();cues.splice(i,1);render()}
+function add(){
+ remember();clearFilters();
+ const cue={a:Math.round(position),b:Math.round(position)+2000,line:''};
+ cues.push(cue);cues.sort((a,b)=>a.a-b.a);render();
+ document.querySelector                     ('[data-id="'+cues.indexOf(cue)+'"] textarea')?.focus()
+}
+el('rows').addEventListener('change',e=>{
+ const target=e.target                    ,k=target.dataset.k             ,i=Number(target.closest             ('.cue') .dataset.id);
+ try{
+  if(k==='line'){remember();cues[i].line=target.value.trim().replace(/\n\s*\n/g,'\n')}
+  else{const num=stamp(target.value);remember();cues[i][k]=num}
+ }catch(err){notice((err         ).message)}
+ render(!field('only').checked&&!field('filter').value)
+});
+function paint(){
+ field('seek').max=String(duration());field('seek').value=String(position);
+ el('clock').textContent=time(position)+' / '+time(duration());
+ el('caption').textContent=cues.filter(c=>c.a<=position&&c.b>position).map(c=>c.line).join('\n');
+ document.querySelectorAll             ('.cue').forEach(row=>{const c=cues[Number(row.dataset.id)];row.classList.toggle('on',c.a<=position&&c.b>position)});
+ el('scene').style.backgroundPosition='center';
+ document.querySelector             ('.sun') .style.transform='translateY('+position/duration()*85+'%)';
+}
+function seek(t       ){position=Math.min(t,duration());if(media)film.currentTime=position/1000;paint()}
+field('seek').oninput=()=>seek(+field('seek').value);
+for(const id of ['filter','only','limit'])field(id).oninput=render;
+let raf=0;
+function stopPlayer(){playing=false;cancelAnimationFrame(raf);film.pause();el('play').textContent='▶ Reproducir'}
+function tick(t       ){
+ if(!playing)return;
+ position=media?film.currentTime*1000:Math.min(duration(),position+t-previous);previous=t;paint();
+ if(position>=duration()||film.ended)stopPlayer();else raf=requestAnimationFrame(tick)
+}
+async function play(){
+ if(playing)return stopPlayer();
+ if(position>=duration())seek(0);
+ if(media)try{await film.play()}catch{return notice('No se puede reproducir este archivo. Prueba con MP4 compatible.')};
+ playing=true;previous=performance.now();el('play').textContent='Ⅱ Pausar';raf=requestAnimationFrame(tick)
+}
+field('video').onchange=()=>{
+ const f=field('video').files?.[0];if(!f)return;
+ stopPlayer();if(media)URL.revokeObjectURL(media);verified=[];media=URL.createObjectURL(f);film.src=media;
+ film.onloadedmetadata=()=>{film.hidden=false;el('scene').hidden=true;el('filename').textContent=f.name;seek(0);render()};
+ film.onerror=()=>{media='';film.hidden=true;el('scene').hidden=false;notice('No se ha podido abrir el vídeo.');render()};
+ field('video').value=''
+};
+field('subs').onchange=async()=>{
+ const f=field('subs').files?.[0];if(!f)return;
+ try{const parsed=parse(await f.text());if(parsed.length>5000)throw Error('Máximo de 5000 subtítulos por sesión.');remember();stopPlayer();cues=parsed;filename=f.name.replace(/\.[^.]+$/,'');el('filename').textContent=f.name;clearFilters();render();seek(cues[0].a)}
+ catch(err){notice((err         ).message)}
+ field('subs').value=''
+};
+function pop(title       ,html       ){
+ stopPlayer();dialog.innerHTML='<div class="flex between"><h2>'+title+'</h2><button onclick="dialog.close()">Cerrar</button></div>'+html+'<p id="msg" role="status"></p>';dialog.showModal()
+}
+function sync(){
+ pop('Sincronizar pistas','<p>Desplaza todos los subtítulos. Usa un valor negativo para adelantarlos.</p><label>Milisegundos <input type="number" id="delay" value="200" step="50"></label><button class="main" id="apply">Aplicar ajuste</button>');
+ el('apply').onclick=()=>{try{const next=shift(cues,Math.round(field('delay').valueAsNumber));remember();cues=next;render();dialog.close()}catch(err){el('msg').textContent=(err         ).message}}
+}
+function checklist(){
+ pop('Revisión de entrega','<p>Controles manuales para complementar los avisos automáticos.</p>'+checks.map((item,i)=>'<label><input type="checkbox" id="check'+i+'" '+(verified[i]?'checked':'')+'> '+item+'</label>').join('')+'<button onclick="report()">Descargar informe TXT</button>');
+ checks.forEach((item,i)=>field('check'+i).onchange=()=>verified[i]=field('check'+i).checked)
+}
+const checks=['La lengua coincide con la locución','Los cambios de hablante se identifican','Los sonidos relevantes se describen','El texto respeta las pausas de la voz','La pista se ha probado en el reproductor de destino'];
+let verified          =[];
+function report(){const issues=check();download(filename+'-revision.txt',[filename,...checks.map((msg,i)=>(verified[i]?'[x] ':'[ ] ')+msg),'Umbral: '+field('limit').value+' caracteres/s',...cues.map((c,i)=>(i+1)+' · '+time(c.a)+' · '+(issues[i].join(', ')||'Sin avisos'))].join('\n'))}
+function exportMenu(){
+ if(!cues.length||cues.some(c=>!c.line.trim()||c.b<=c.a))return notice('Añade texto y comprueba que cada fin sea posterior al inicio.');
+ pop('Exportar subtítulos','<p>Texto y tiempos en UTF-8. No se conservan estilos, notas ni metadatos de la pista original.</p><p>'+text(el('audit').textContent)+'</p><div class="flex"><button class="main" id="srt">Descargar SRT</button><button id="vtt">Descargar VTT</button></div>');
+ for(const ext of ['srt','vtt'])el(ext).onclick=()=>{download(filename+'.'+ext,encode(cues,ext==='srt'));dialog.close()}
+}
+function tools(){
+ pop('Guion y locución','<p>Compara la duración estimada de la voz con la del montaje.</p><textarea id="scriptText" rows="8"></textarea><label>Palabras por minuto <input type="number" min="1" id="rate" value="145"></label><p id="calc"></p><div class="flex"><button id="copyText">Usar subtítulos</button><button id="out">Guardar guion TXT</button></div>');
+ const calculate=()=>{draft=field('scriptText').value;const n=draft.trim().split(/\s+/).filter(Boolean).length,ms=n*60000/Number(field('rate').value);el('calc').textContent=ms>=0&&isFinite(ms)?n+' palabras · '+time(ms)+' · '+Math.round(Math.abs(duration()-ms)/1000)+' s '+(ms>duration()?'por encima':'por debajo')+' del montaje.':'Indica un ritmo positivo.'};
+ field('scriptText').value=draft||cues.map(c=>c.line).join('\n');field('scriptText').oninput=field('rate').oninput=calculate;
+ el('copyText').onclick=()=>{field('scriptText').value=cues.map(c=>c.line).join('\n');calculate()};el('out').onclick=()=>download(filename+'-guion.txt',draft);calculate()
+}
+render()
+</script></body></html>

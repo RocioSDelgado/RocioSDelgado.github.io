@@ -1,0 +1,4 @@
+¿Qué ayuda a navegar sin ratón?|El foco visible|El tamaño del archivo|La barra de carga|El foco muestra qué control está activo.
+¿Qué aporta una transcripción?|Una alternativa textual|Un efecto de transición|Una paleta de color|Recoge en texto la información sonora.
+¿Qué mejora un aviso de error rojo?|Explicar el error en texto|Cambiarlo a naranja|Reducir el contraste|El mensaje se entiende sin depender del color.
+¿Qué necesita una imagen informativa?|Un texto alternativo adecuado|Una sombra|Una animación|El texto debe transmitir la información relevante de la imagen.

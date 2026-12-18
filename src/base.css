@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;max-width:100%}
+button,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}
+button{border:none;transition:background .16s,transform .16s}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a{color:inherit}h1,h2,h3,p{margin:0 0 .75rem}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}
+.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.small,small{font-size:.875rem}
+label{display:block}
+textarea{resize:vertical;display:block;width:100%}
+dialog{max-width:min(94vw,630px);width:100%;padding:24px;max-height:88dvh;overflow:auto;color:inherit;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+dialog::backdrop{background:#070914cf}
+#notice:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#121621;color:white;max-width:92vw;min-width:min(280px,90vw);border:1px solid #ffffff50;padding:12px 20px;z-index:20;text-align:center;border-radius:10px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

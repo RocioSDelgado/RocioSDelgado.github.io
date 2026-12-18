@@ -1,0 +1,234 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Questline · Archipiélago del saber</title><style>*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;max-width:100%}
+button,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}
+button{border:none;transition:background .16s,transform .16s}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a{color:inherit}h1,h2,h3,p{margin:0 0 .75rem}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}
+.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.small,small{font-size:.875rem}
+label{display:block}
+textarea{resize:vertical;display:block;width:100%}
+dialog{max-width:min(94vw,630px);width:100%;padding:24px;max-height:88dvh;overflow:auto;color:inherit;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+dialog::backdrop{background:#070914cf}
+#notice:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#121621;color:white;max-width:92vw;min-width:min(280px,90vw);border:1px solid #ffffff50;padding:12px 20px;z-index:20;text-align:center;border-radius:10px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--accent:#ffcf61;--panel:#23314c;--line:#485478;color-scheme:dark}
+body{background:radial-gradient(ellipse at 30% 0,#29405e,transparent 65vh),#10192e;color:#fff4d8;min-height:100vh}
+header,main{width:min(94%,1150px);margin:auto}header{padding:18px 0;border-bottom:1px solid #ffffff24}
+header strong{font:900 26px Georgia;color:var(--accent)}
+button,input,textarea,select{border:1px solid #586789;background:#283855;border-radius:9px;padding:10px 14px;font-weight:600;font-size:15px}
+button{box-shadow:0 3px #0f182e}
+button:not(:disabled):hover{border-color:var(--accent)}
+.main{background:var(--accent);border-color:#ffeab3;color:#412632;box-shadow:0 4px #b56230}
+main{padding:28px 0}h1,h2,h3{font-family:Georgia,serif;letter-spacing:-.025em}h1{font-size:clamp(31px,4vw,47px)}
+h2{font-size:29px}p,label{color:#d4def0}
+.gold{color:var(--accent);font-weight:bold;font-size:14px;letter-spacing:.07em}
+.grid{display:grid;grid-template-columns:1.9fr 1fr;gap:20px;margin-top:18px}
+.panel,dialog{background:var(--panel);padding:22px;border-radius:16px;border:1px solid #506486;box-shadow:0 5px #0b1427}
+.map{position:relative;align-self:start;overflow:hidden;border:3px solid #718b98;border-radius:18px;box-shadow:0 6px #0c1931}
+svg{display:block;width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);border:2px solid #fff3ca;border-radius:50%;background:#293754;width:42px;height:42px;display:grid;place-items:center;padding:0;box-shadow:0 4px #47334f;font-size:19px;color:white}
+.pin:active:not(:disabled){transform:translate(-50%,-50%) scale(.96)}
+.pin.active{background:#ffcf61;color:#382836;box-shadow:0 0 0 6px #ffcd6355,0 4px #93421f}
+.pin:disabled{opacity:1;color:#d4d7ec;background:#435473;border-color:#abb9c8}
+.floating{animation:drift 5s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(20px)}}
+.avatar{width:63px}
+.loot{font-size:14px;color:#b8c5e0;margin:16px 0;overflow-wrap:anywhere}
+.panel .main{width:100%;margin:12px 0}
+progress{display:block;width:100%;accent-color:var(--accent);margin:14px 0}
+.bottom{margin:22px 0;align-items:start}.bottom button{margin-bottom:5px}
+.quiz{max-width:740px;margin:auto}
+.quiz button.answer{display:block;width:100%;font-size:16px;text-align:left;margin:12px 0;padding:16px;opacity:1}
+.good{background:#18584e;border-color:#75e1b4}.bad{background:#6e3049;border-color:#ff8ca1}
+.quiz h2,.answer,.panel h2,.quiz p,h1{overflow-wrap:anywhere}
+textarea{background:#101a2d;font-weight:400;font:15px/1.6 monospace;margin:14px 0}
+label{margin:12px 0}input{display:block;width:100%;margin-top:5px}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.pin{width:32px;height:32px;font-size:14px}.flex{gap:8px}.panel{padding:17px}main{padding:18px 0}}
+</style>
+<body><header class="flex between"><strong>⚑ Questline</strong><div class="flex"><button id="profile" onclick="profile()"></button><button onclick="edit()">Crear ruta</button></div></header>
+<main id="world"></main><dialog id="modal"></dialog><div id="notice" role="status"></div><script>const el=(id       )=>document.getElementById(id)               ;
+const field=(id       )=>el(id)                    ;
+const text=(value        )=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function load   (key       ,initial  )  {
+ try{return JSON.parse(localStorage.getItem(key)??'null')??initial}catch{return initial}
+}
+function save(key       ,value        ){
+ try{localStorage.setItem(key,JSON.stringify(value))}catch{notice('No hay almacenamiento disponible. Los cambios durarán hasta recargar.')}
+}
+let timer=0;
+function notice(message       ){
+ const box=el('notice');box.textContent=message;
+ clearTimeout(timer);timer=window.setTimeout(()=>box.textContent='',4000);
+}
+function download(name       ,data       ,type='text/plain'){
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
+ link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&self!==top)parent.postMessage('back','*')
+});
+
+                                                  
+                                             
+                                                                                            
+const hero=()     =>({name:'Exploradora',color:0,done:[],missed:[],best:[0,0,0,0,0],last:''})
+const islands=['Bosque del código','Puerto de datos','Cumbre de pruebas','Templo de la interfaz','Torre del guardián']
+const starter      ={name:'Desarrollo web',questions:[
+['¿Qué etiqueta agrupa enlaces de navegación?','nav','aside','footer','El elemento nav identifica una sección de navegación.'],
+['¿Qué tipo devuelve una comparación estricta en JavaScript?','Booleano','Cadena','Número','Una comparación estricta devuelve true o false.'],
+['¿Qué método permite crear una lista transformando cada elemento?','map','find','join','map aplica una función a cada elemento y devuelve un nuevo array.'],
+['¿Qué clave identifica una fila de forma única?','Primaria','Foránea','De ordenación','Una clave primaria identifica cada registro de una tabla.'],
+['¿Qué operación SQL combina filas relacionadas de dos tablas?','JOIN','ORDER BY','LIMIT','JOIN permite relacionar registros según una condición.'],
+['¿Qué código HTTP suele indicar un recurso inexistente?','404','201','200','404 significa que el recurso solicitado no se ha encontrado.'],
+['¿Qué comprueba una prueba unitaria?','Una unidad aislada','El sistema desplegado completo','La velocidad de una red','Una prueba unitaria verifica el comportamiento de una parte concreta.'],
+['¿Qué herramienta permite escribir pruebas en Java?','JUnit','Figma','CSS Grid','JUnit permite definir y ejecutar pruebas automatizadas en Java.'],
+['Tras corregir un fallo, ¿cómo detectas que vuelve a aparecer?','Con una prueba de regresión','Con una tipografía distinta','Con una nueva versión de la guía','La prueba reproduce el fallo y verifica el resultado esperado.'],
+['¿Qué elemento activa una acción con ratón o teclado de forma nativa?','button','span','div','Un botón nativo incluye semántica y activación mediante teclado.'],
+['¿Qué mejora un aviso de error indicado solo con color?','Añadir un mensaje explicativo','Aumentar la saturación','Ocultar el campo','El mensaje permite identificar y corregir el error sin depender del color.'],
+['¿Cómo vinculas una etiqueta HTML con un campo por su identificador?','Con el atributo for','Con tabindex','Con un selector CSS','El valor de for debe coincidir con el id del campo.']
+]}
+function readDeck(raw       )           {
+ const rows=raw.trim().split(/\r?\n/).filter(s=>s.trim());
+ if(rows.length<4||rows.length>40)throw Error('Escribe entre 4 y 40 preguntas.');
+ const seen=new Set        ();
+ return rows.map((row,i)=>{
+  const cells=row.split('|').map(s=>s.trim());
+  if(cells.length!==5||cells.some(s=>!s||s.length>350)||new Set(cells.slice(1,4).map(s=>s.toLowerCase())).size!==3||seen.has(cells[0].toLowerCase()))throw Error('Revisa la fila '+(i+1)+'. Usa cinco campos, opciones distintas y una pregunta nueva.');
+  seen.add(cells[0].toLowerCase());return cells            
+ })
+}
+function mission(size       ,index       ){
+ const ids=Array.from({length:size},(_,i)=>i);
+ if(index===4)return ids;
+ return ids.slice(Math.floor(size*index/4),Math.floor(size*(index+1)/4))
+}
+function finish(h     ,index       ,correct       ,size       ){
+ const passed=correct>=Math.ceil(size*(index===4?.8:2/3));
+ if(index>=0){
+  h.best[index]=Math.max(h.best[index],correct);
+  if(passed&&!h.done.includes(index))h.done.push(index)
+ }
+ return passed
+}
+function xp(h     ){return h.best.reduce((a,b)=>a+b*10,0)+h.done.length*30}
+
+const storage='rdc.questline.routes.v1';
+                              
+const books=load        (storage,[{route:starter,h:hero()}]);
+let selected=0,level=0,ids         =[],at=0,wins=0,locked=false;
+const book=()=>books[selected],player=()=>book().h,world=el('world'),dialog=el('modal')                     ;
+const paints=['#ff7651','#7f6bec','#1ca48f','#e99a16'];
+const gems=['Esmeralda','Zafiro','Amatista','Ámbar','Corona'];
+const coords=[[16,63],[34,30],[54,59],[74,28],[85,70]];
+function avatar(){
+ return `<svg class="avatar" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="${paints[player().color]}" d="M4 1h8v2h2v7h-2v2h2v4H2v-4h2v-2H2V3h2Z"/><path fill="#ffc996" d="M4 5h8v5H4Z"/><path fill="#26223a" d="M5 6h1v2H5zm5 0h1v2h-1zM4 4h8v1H4Z"/><path fill="#ffd95e" d="M7 11h2v2H7Z"/></svg>`
+}
+function landscape(){
+ return `<svg viewBox="0 0 700 480" role="img" aria-label="Cinco islas conectadas por una ruta de exploración"><defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#487fa9"/><stop offset="1" stop-color="#14476d"/></linearGradient>
+ <g id="tree"><path d="M-3 0v-22h6V0Z" fill="#624133"/><path d="M-18-10L0-44 18-10Z" fill="#1e6860"/><path d="M-13-24L0-52 13-24Z" fill="#59ae75"/><path d="M0-52v41h18L9-24h4Z" fill="#206963"/></g>
+ <path id="cloud" fill="#d2fff5" d="M0 0h110a20 20 0 0 0-23-20 27 27 0 0 0-53-4A26 26 0 0 0 0 0"/>
+ </defs><rect width="700" height="480" fill="url(#sea)"/>
+ ${Array.from({length:155},(_,i)=>`<path d="M${i*191%700} ${i*113%480}q6 5 12 0t12 0" fill="none" stroke="#77dbda" stroke-width="2" opacity=".29"/>`).join('')}
+ <path d="M112 302 Q130 165 238 144T378 283Q470 310 518 134Q655 140 595 336" stroke="#ffe59e" stroke-dasharray="6 12" stroke-linecap="round" stroke-width="4" fill="none"/>
+ ${coords.map(([x,y],i)=>`<g transform="translate(${x*7},${y*4.8})"><ellipse cy="28" rx="88" ry="43" fill="#67e4d3" opacity=".45"/><path d="M-76-3L-60 31-19 56H21L68 29 77-3Z" fill="#624350"/><path d="M-76-3l29 31 25 6 3 22-41-25Z" fill="#b26c48"/><ellipse rx="78" ry="39" fill="#ffc97b"/><ellipse cy="-6" rx="71" ry="35" fill="${['#79c878','#e9ba62','#99d4db','#b6a2ee','#e57264'][i]}"/>
+ ${i===4?'<path d="M-33 0v-78h-6v-20h15v9h17v-9H8v9h17v-9h15v20h-7V0" fill="#4a3555"/><path d="M-8-50v-16h16v16Z" fill="#ffb632"/><path d="M0-90v-47h37l-12 11 12 11H2" fill="#fabc59"/>':'<path d="M-54-16L-13-90 31-14Z" fill="#484c70"/><path d="M-34-52L-13-90 8-53-11-62-20-54Z" fill="#fff6de"/><use href="#tree" x="-46"/><use href="#tree" x="42" y="-13"/><use href="#tree" x="56" y="6"/>'}
+ </g>`).join('')}
+ <g opacity=".8" class="floating"><use href="#cloud" x="34" y="79"/><use href="#cloud" x="295" y="405"/><use href="#cloud" x="570" y="58"/></g></svg>`
+}
+function mapView(){
+ const h=player(),r=book().route;
+ const count=mission(r.questions.length,level).length;
+ el('profile').textContent=h.name+' · Nivel '+(1+Math.floor(xp(h)/60));
+ world.innerHTML=`<div class="flex between"><div><div class="gold">ARCHIPIÉLAGO DEL SABER</div><h1>${text(r.name)}</h1></div><select id="routes" aria-label="Ruta de preguntas">${books.map((b,i)=>`<option value="${i}" ${i===selected?'selected':''}>${text(b.route.name)}</option>`).join('')}</select></div>
+ <div class="grid"><div class="map">${landscape()}${coords.map(([x,y],i)=>`<button style="left:${x}%;top:${y}%" class="pin ${i===level?'active':''}" aria-label="${islands[i]}" title="${islands[i]}" onclick="level=${i};mapView()" ${i&&!h.done.includes(i-1)?'disabled':''}>${h.done.includes(i)?'✓':i&&!h.done.includes(i-1)?'·':i+1}</button>`).join('')}</div>
+ <div class="panel"><div class="flex between">${avatar()}<span class="gold">${xp(h)} XP · ${h.done.length}/5 islas</span></div><progress max="5" value="${h.done.length}"></progress>
+ <h2>${islands[level]}</h2><p>${level===4?'Duelo final. Repasa toda la ruta.':'Consigue la gema de esta isla para desbloquear la siguiente.'}</p>
+ <div class="small">Objetivo · ${Math.ceil(count*(level===4?.8:2/3))} de ${count} aciertos<br>Mejor resultado · ${h.best[level]}/${count}</div>
+ <button class="main" onclick="start(${level})">${h.done.includes(level)?'Mejorar mi marca':level===4?'Desafiar al guardián':'Iniciar misión'}</button>
+ <div class="loot">Inventario · ${h.done.map(i=>gems[i]).join(' · ')||'Sin gemas todavía'}</div></div></div>
+ <div class="bottom flex between"><div class="flex"><button onclick="start(-1)" ${h.missed.length?'':'disabled'}>Repasar fallos (${h.missed.length})</button><button onclick="start(-2)">Reto diario</button></div><button onclick="clearRoute()">Reiniciar progreso</button></div>
+ <p class="small">La partida se guarda en este navegador. Crea una ruta para estudiar con tus propias preguntas.</p>`
+ field('routes').onchange=()=>{selected=+field('routes').value;home()}
+}
+function home(){level=Math.min(player().done.length,4);mapView()}
+function start(i       ){
+ const r=book().route;
+ ids=i===-1?[...player().missed]:i===-2?[Math.floor(Date.now()/86400000)%r.questions.length]:mission(r.questions.length,i);
+ wins=at=0;round(i)
+}
+function round(i       ){
+ locked=false;
+ const q=book().route.questions[ids[at]],options=[1,2,3];
+ for(let k=2;k>0;k--){const j=Math.floor(Math.random()*(k+1));[options[k],options[j]]=[options[j],options[k]]}
+ world.innerHTML=`<div class="panel quiz">${i===4?guardian():''}<div class="flex between"><span class="gold">${i===-1?'REPASO':i===-2?'RETO DIARIO':islands[i]}</span><button onclick="home()">Salir al mapa</button></div>
+ <progress value="${at}" max="${ids.length}"></progress><p>Pregunta ${at+1} de ${ids.length} · ${wins} aciertos</p><h2>${text(q[0])}</h2>
+ ${options.map(n=>`<button class="answer" data-option="${n}" onclick="answer(${i},${n})">${text(q[n])}</button>`).join('')}
+ <div id="feedback" aria-live="polite"></div></div>`
+}
+function answer(i       ,n       ){
+ if(locked)return;locked=true;
+ const h=player(),id=ids[at],q=book().route.questions[id],ok=n===1;
+ if(ok){wins++;h.missed=h.missed.filter(k=>k!==id)}
+ else if(!h.missed.includes(id))h.missed.push(id);
+ save(storage,books);
+ document.querySelectorAll                   ('.answer').forEach(b=>{b.disabled=true;if(b.dataset.option==='1')b.classList.add('good');else if(b.dataset.option===String(n))b.classList.add('bad')});
+ el('feedback').innerHTML=`<h3>${ok?'¡Acierto!':'Respuesta correcta: '+text(q[1])}</h3><p>${text(q[4])}</p><button class="main" id="next">${at+1===ids.length?'Ver resultado':'Continuar'}</button>`;
+ el('next').onclick=()=>{at++;if(at<ids.length)round(i);else result(i)};
+ el('next').focus()
+}
+function result(i       ){
+ const h=player(),before=xp(h),passed=finish(h,i,wins,ids.length);
+ save(storage,books);
+ world.innerHTML=`<div class="panel quiz">${avatar()}<div class="gold">${wins} DE ${ids.length} ACIERTOS · +${xp(h)-before} XP</div>
+ <h1>${i<0?'Práctica terminada':passed?i===4?'¡Has conquistado la torre!':'¡Isla superada!':'Inténtalo de nuevo'}</h1>
+ <p>${i>=0&&passed?'Recompensa en tu inventario: '+gems[i]+'. ':''}Los fallos quedan en tu lista de repaso. Solo sumas experiencia al mejorar marcas de misión o conquistar islas.</p>
+ <div class="flex"><button class="main" onclick="home()">Volver al mapa</button><button onclick="start(${i})" ${i===-1&&!h.missed.length?'disabled':''}>Repetir</button></div></div>`
+}
+function clearRoute(){
+ if(confirm('¿Borrar las marcas y gemas de esta ruta?')){const h=player();book().h={...hero(),name:h.name,color:h.color};save(storage,books);home()}
+}
+function profile(){
+ const h=player();
+ dialog.innerHTML=`<h2>Tu personaje</h2>${avatar()}<label>Alias<input id="alias" maxlength="24" value="${text(h.name)}"></label><label>Color de la capa <select id="cape">${['Coral','Violeta','Esmeralda','Ámbar'].map((v,i)=>`<option value="${i}" ${i===h.color?'selected':''}>${v}</option>`).join('')}</select></label><div class="flex"><button class="main" id="change">Guardar</button><button onclick="dialog.close()">Cancelar</button></div>`;
+ el('change').onclick=()=>{h.name=field('alias').value.trim()||'Exploradora';h.color=+field('cape').value;save(storage,books);dialog.close();home()};dialog.showModal()
+}
+function edit(){
+ dialog.innerHTML=`<h2>Crear ruta de estudio</h2><p>Escribe de 4 a 40 preguntas, una por línea. Se repartirán entre las cuatro islas. El guardián te retará con todas.</p><label>Nombre<input id="routeTitle" maxlength="40" placeholder="Mi asignatura"></label>
+ <label>Pregunta | Correcta | Alternativa | Alternativa | Explicación<textarea rows="7" id="deck"></textarea></label>
+ <div class="flex"><button onclick="exampleDeck()">Ver ejemplo</button><button onclick="exportDeck()">Descargar ruta actual</button></div><p id="error" role="alert"></p>
+ <div class="flex"><button class="main" id="create">Crear y jugar</button><button onclick="dialog.close()">Cancelar</button></div>`;
+ el('create').onclick=()=>{
+  try{
+   const name=field('routeTitle').value.trim();
+   if(!name||books.some(b=>b.route.name.toLowerCase()===name.toLowerCase()))throw Error('Elige un nombre nuevo para la ruta.');
+   const questions=readDeck(field('deck').value);
+   books.push({route:{name,questions},h:{...hero(),name:player().name,color:player().color}});selected=books.length-1;
+   save(storage,books);dialog.close();home()
+  }catch(e){el('error').textContent=(e         ).message}
+ };dialog.showModal()
+}
+function exampleDeck(){
+ field('routeTitle').value='Edición audiovisual';
+ field('deck').value=['¿Qué extensión identifica subtítulos WebVTT?|.vtt|.png|.mp3|WebVTT almacena texto y tiempos.','¿Qué unidad mide la frecuencia de muestreo?|Hz|px|fps|Los hercios indican muestras por segundo.','¿Cuántos milisegundos dura un segundo?|1000|100|60|Un milisegundo es una milésima de segundo.','¿Qué es un fotograma?|Una imagen de la secuencia|Un canal de sonido|Un guion|La sucesión de fotogramas genera el movimiento.'].join('\n')
+}
+function exportDeck(){download('questline.txt',book().route.questions.map(q=>q.join('|')).join('\n'))}
+home()
+
+function guardian(){
+ const hearts=Math.max(0,Math.ceil(ids.length*.8)-wins);
+ return `<div class="flex between"><svg style="width:105px" viewBox="0 0 96 76" aria-label="Guardián de la torre" role="img">
+ <g class="dragon" stroke="#18172d" stroke-width="3"><path fill="#894879" d="M37 50L4 10l5 39 15-6 7 11 17 2 19-4 9-9 13 6 4-39-33 40"/>
+ <path fill="#f3b657" d="M28 34L21 6l22 21h10L74 6l-7 29"/>
+ <path fill="#d46874" d="M21 25l26 7 27-7-8 22 3 12-10 10H36L26 59l3-12Z"/>
+ <path stroke="#ffe67d" d="M32 40l10 4m12 0 10-4"/><path fill="#eda16b" d="M34 53h28v12H34z"/><path d="M41 57v4m14-4v4"/></g>
+ </svg><b>Guardián · ${hearts} aciertos restantes</b></div>`
+}
+</script></body></html>
