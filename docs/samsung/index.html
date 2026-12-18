@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SamsungDevES · Validación de formularios</title>
+  <link rel="stylesheet" href="Css/style.css">
+  <script defer src="index.js"></script>
+</head>
+<body style="grid-template-rows:auto 1fr"><a href="../index.html#samsung" style="display:block;text-align:center;padding:9px;background:#182425;color:#fff;text-decoration:none;font:14px Arial;width:100%;box-sizing:border-box">Volver al porfolio</a>
+<main>
+  <form id="formulario" autocomplete="off" novalidate>
+    <small>SamsungDevES · Demo interactiva</small>
+    <h1>Crear cuenta</h1>
+    <p>Usa datos ficticios. El formulario comprueba los campos sin enviarlos ni crear una cuenta.</p>
+    <div class="tools">
+      <button type="button" id="sample">Rellenar ejemplo</button>
+      <button type="reset">Limpiar</button>
+    </div>
+    <div>
+      <label for="usuario">Nombre</label>
+      <input id="usuario" type="text" required aria-describedby="nombreAviso">
+      <p id="nombreAviso" aria-live="polite"></p>
+    </div>
+    <div>
+      <label for="email">Correo electrónico</label>
+      <input id="email" type="email" required aria-describedby="emailAviso">
+      <p id="emailAviso" aria-live="polite"></p>
+    </div>
+    <div>
+      <label for="pass">Clave de prueba <span>Máx. 8 caracteres</span></label>
+      <input id="pass" type="password" autocomplete="new-password" required aria-describedby="claveAviso">
+      <p id="claveAviso" aria-live="polite"></p>
+    </div>
+    <div>
+      <label for="passConfirma">Confirmar clave</label>
+      <input id="passConfirma" type="password" autocomplete="new-password" required aria-describedby="confirmacionAviso">
+      <p id="confirmacionAviso" aria-live="polite"></p>
+    </div>
+    <button type="submit">Validar formulario</button>
+    <p id="result" role="status"></p>
+  </form>
+</main>
+<script>if(self!==top){const backLink=document.querySelector('a[href^="../index.html"]');if(backLink)backLink.hidden=true;if(backLink)backLink.style.display='none';document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))parent.postMessage('back','*')})}</script></body>
+</html>

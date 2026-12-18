@@ -1,0 +1,10 @@
+body{background:#19191b;text-align:center;margin:0;font:16px Arial}
+svg{background:white;width:min(100%,125vh);max-height:92vh}
+button{background:#333;color:white;padding:9px;border:none;margin:2px}
+button:hover,.on{background:#ab2854}
+button,.link{cursor:pointer}
+.link:hover{opacity:.6}
+details{max-width:760px;margin:auto;color:#eee;font:15px/1.5 Arial;padding:8px 14px}
+summary{cursor:pointer;font-weight:bold}
+details p{text-align:left}
+svg{width:min(100%,112vh);max-height:84vh}

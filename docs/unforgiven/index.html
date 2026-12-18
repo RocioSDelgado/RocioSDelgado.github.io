@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNFORGIVEN · Registro y consulta</title><link rel="icon" href="img/icon.png"><link rel="stylesheet" href="estilos.css"></head>
+<body><a href="../index.html#unforgiven" style="display:block;text-align:center;padding:9px;background:#182425;color:#fff;text-decoration:none;font:14px Arial;width:100%;box-sizing:border-box">Volver al porfolio</a>
+<header><a href="#inicio" aria-label="Inicio"><img src="img/LE_SSERAFIM_logo2.png" alt="LE SSERAFIM"></a>
+<span>New collection</span><nav><a href="#alta">Registrarse</a><a href="#consulta">Consulta</a></nav></header>
+<main>
+<section id="inicio"><div class="intro"><small>DEMO INTERACTIVA</small><h1>UNFORGIVEN</h1><a class="btn" href="#alta">Probar el registro →</a></div></section>
+<section id="alta" hidden><div class="panel">
+<small>UNFORGIVEN / REGISTRO</small><h1>Formulario de alta</h1>
+<p>Usa datos ficticios. La demo solo admite correos de ejemplo y no crea cuentas reales.</p>
+<form id="signup" autocomplete="off">
+<label>Nombre<input name="nombre" required maxlength="35"></label>
+<label>Primer apellido<input name="apellido" required maxlength="40"></label>
+<label>Segundo apellido<input name="apellido2" required maxlength="40"></label>
+<label>Nombre de usuario<input name="login" required maxlength="20"></label>
+<label class="wide">Correo de prueba<input type="email" name="email" placeholder="nombre@example.com" required maxlength="80"></label>
+<label class="wide">Clave de prueba · simulada<input value="DEMO25" readonly></label>
+<div class="wide buttons"><button type="button" id="sample">Rellenar ejemplo</button><button type="reset">Limpiar</button></div>
+<p role="alert" class="wide" id="error"></p>
+<button class="wide btn">Suscribirse →</button></form></div></section>
+<section id="resultado" hidden><div class="panel"><small>UNFORGIVEN / DEMO</small><h1 id="message"></h1><p id="detail"></p><div class="buttons"><a class="btn" href="#consulta">Consultar registros</a><a href="#alta" id="back">Volver</a></div></div></section>
+<section id="consulta" hidden><div class="panel"><small>UNFORGIVEN / CONSULTA</small><h1>Usuarios registrados</h1>
+<p>Datos ficticios de esta pestaña. Se conservan al recargar durante la sesión.</p>
+<label>Buscar<input type="search" id="search" placeholder="Nombre, usuario o correo"></label>
+<div class="table" tabindex="0"><table><thead><tr><th>ID</th><th>Nombre</th><th>Primer apellido</th><th>Segundo apellido</th><th>Correo</th><th>Usuario</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="count" aria-live="polite"></p><div class="buttons"><a href="#alta" class="btn">Nueva alta</a><button id="restart">Restaurar ejemplos</button><a href="#inicio">Inicio</a></div></div></section>
+</main><script src="demo.js"></script><script>if(self!==top){const backLink=document.querySelector('a[href^="../index.html"]');if(backLink)backLink.hidden=true;if(backLink)backLink.style.display='none';document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))parent.postMessage('back','*')})}</script></body></html>

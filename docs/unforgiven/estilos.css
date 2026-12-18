@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body{margin:0;color:#101725;background:#b6c8d1;font:16px/1.45 Arial,sans-serif}
+header,nav,.buttons{display:flex;align-items:center;gap:22px}
+header{height:78px;background:white;padding:0 5vw}
+header img{display:block;width:113px}
+header span,small{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:700}
+nav{margin-left:auto}
+a,button{color:inherit;font-weight:bold;font-size:14px;text-underline-offset:4px}
+nav a{text-decoration:none}nav a:hover,nav [aria-current]{text-decoration:underline}
+section{min-height:calc(100svh - 78px);background:center top/cover url(img/unforgivencollection.jpg);display:flex;align-items:center;padding:32px 5vw}
+[hidden]{display:none}
+#inicio{align-items:flex-end;background-image:linear-gradient(transparent 50%,#081323cc),url(img/unforgivencollection.jpg);color:white}
+.intro{padding-bottom:3vh}
+h1{font-size:clamp(26px,3vw,40px);line-height:1.04;letter-spacing:-.045em;margin:10px 0 16px}
+.intro h1{font-size:clamp(32px,10vw,145px);letter-spacing:-.06em;margin-bottom:22px}
+.panel{width:min(100%,510px);background:#fffffff5;padding:clamp(20px,3vw,42px);box-shadow:0 20px 70px #11274424;border-radius:4px}
+#resultado{background-image:url(img/Sakuraerror.png);justify-content:flex-end}
+#consulta{background-image:url(img/listausuarios.png)}
+#consulta .panel{width:min(100%,950px);min-width:0}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.wide{grid-column:1/-1}
+p{font-size:14px;color:#425466;margin:8px 0 18px}
+label,th{font-size:13px;font-weight:bold}
+input{display:block;width:100%;margin-top:5px;border:1px solid #aeb9c4;background:white;padding:10px;font:16px Arial;color:inherit;border-radius:3px}
+input[readonly]{background:#edf1f4}
+.buttons{flex-wrap:wrap;gap:16px}
+button{border:0;background:none;text-decoration:underline;cursor:pointer;padding:5px 0}
+.btn{display:inline-block;background:#111b2a;color:white;padding:13px 20px;border-radius:3px;text-decoration:none}
+.btn:hover{background:#304968}.intro .btn{background:white;color:#111b2a}
+#error{color:#a41432;margin:0}#error:empty{display:none}
+.table{overflow:auto;max-height:42vh;margin-top:18px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+th,td{padding:12px 10px;border-bottom:1px solid #dde4ed;white-space:nowrap}
+th{background:#172438;color:white;position:sticky;top:0}
+@media(max-width:680px){header span{display:none}header,nav{gap:12px}header img{width:85px}section{padding:22px 4vw}#inicio{background-size:cover,100% auto;background-position:center,center 18%;background-repeat:no-repeat;background-color:#94aab8}form{grid-template-columns:1fr}.intro h1{font-size:12vw}}
